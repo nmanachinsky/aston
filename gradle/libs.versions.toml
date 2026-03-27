@@ -1,0 +1,24 @@
+[versions]
+hibernate       = "6.4.4.Final"
+postgresql      = "42.7.3"
+slf4j           = "2.0.12"
+logback         = "1.5.3"
+junit-bom       = "5.10.2"
+mockito         = "5.17.0"
+assertj         = "3.25.3"
+testcontainers  = "1.19.7"
+
+[libraries]
+hibernate-core              = { module = "org.hibernate.orm:hibernate-core",            version.ref = "hibernate" }
+postgresql                  = { module = "org.postgresql:postgresql",                   version.ref = "postgresql" }
+slf4j-api                   = { module = "org.slf4j:slf4j-api",                         version.ref = "slf4j" }
+logback-classic             = { module = "ch.qos.logback:logback-classic",              version.ref = "logback" }
+junit-bom                   = { module = "org.junit:junit-bom",                         version.ref = "junit-bom" }
+junit-jupiter               = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher              = { module = "org.junit.platform:junit-platform-launcher" }
+mockito-core                = { module = "org.mockito:mockito-core",                    version.ref = "mockito" }
+mockito-junit-jupiter       = { module = "org.mockito:mockito-junit-jupiter",           version.ref = "mockito" }
+assertj-core                = { module = "org.assertj:assertj-core",                    version.ref = "assertj" }
+testcontainers-core         = { module = "org.testcontainers:testcontainers",           version.ref = "testcontainers" }
+testcontainers-postgresql   = { module = "org.testcontainers:postgresql",               version.ref = "testcontainers" }
+testcontainers-junit        = { module = "org.testcontainers:junit-jupiter",            version.ref = "testcontainers" }
