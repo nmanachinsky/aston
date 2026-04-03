@@ -63,7 +63,7 @@ public class UserDaoImpl implements UserDao {
     @Override
     public List<UserEntity> findAll() {
         try (Session session = sessionFactory.openSession()) {
-            List<UserEntity> userEntities = session.createQuery("FROM User ORDER BY id", UserEntity.class).list();
+            List<UserEntity> userEntities = session.createQuery("FROM UserEntity ORDER BY id", UserEntity.class).list();
             logger.debug("Получено пользователей из БД: {}", userEntities.size());
             return userEntities;
         } catch (Exception ex) {
@@ -112,7 +112,7 @@ public class UserDaoImpl implements UserDao {
     public boolean existsByEmail(String email) {
         try (Session session = sessionFactory.openSession()) {
             Long count = session.createQuery(
-                            "SELECT COUNT(u) FROM User u WHERE u.email = :email", Long.class)
+                            "SELECT COUNT(u) FROM UserEntity u WHERE u.email = :email", Long.class)
                     .setParameter("email", email)
                     .uniqueResult();
             return count != null && count > 0;

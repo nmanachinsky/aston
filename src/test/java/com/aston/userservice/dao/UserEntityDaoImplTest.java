@@ -62,7 +62,7 @@ class UserEntityDaoImplTest {
         // Очищаем таблицу после каждого теста
         try (var session = sessionFactory.openSession()) {
             var tx = session.beginTransaction();
-            session.createMutationQuery("DELETE FROM User").executeUpdate();
+            session.createMutationQuery("DELETE FROM UserEntity").executeUpdate();
             tx.commit();
         }
     }
