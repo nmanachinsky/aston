@@ -193,6 +193,19 @@ class UserEntityServiceImplTest {
     }
 
     @Test
+    @DisplayName("updateUser: новый email уже занят другим пользователем бросает исключение")
+    void updateUser_WhenNewEmailAlreadyTaken_ShouldThrowIllegalArgument() {
+        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
+        when(userDao.existsByEmail("taken@example.com")).thenReturn(true);
+
+        assertThatThrownBy(() -> userService.updateUser(1L, "Иван", "taken@example.com", 30))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("taken@example.com");
+
+        verify(userDao, never()).update(any());
+    }
+
+    @Test
     @DisplayName("updateUser: пользователь не найден бросает UserNotFoundException")
     void updateUser_WhenNotFound_ShouldThrowUserNotFound() {
         when(userDao.findById(99L)).thenReturn(Optional.empty());
