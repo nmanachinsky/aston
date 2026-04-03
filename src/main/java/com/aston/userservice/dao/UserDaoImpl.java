@@ -1,6 +1,6 @@
 package com.aston.userservice.dao;
 
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.DaoException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -33,27 +33,27 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public User save(User user) {
+    public UserEntity save(UserEntity userEntity) {
         Transaction transaction = null;
         try (Session session = sessionFactory.openSession()) {
             transaction = session.beginTransaction();
-            session.persist(user);
+            session.persist(userEntity);
             transaction.commit();
-            logger.debug("Пользователь сохранён: {}", user);
-            return user;
+            logger.debug("Пользователь сохранён: {}", userEntity);
+            return userEntity;
         } catch (Exception ex) {
             rollback(transaction);
-            logger.error("Ошибка при сохранении пользователя: {}", user, ex);
+            logger.error("Ошибка при сохранении пользователя: {}", userEntity, ex);
             throw new DaoException("Не удалось сохранить пользователя", ex);
         }
     }
 
     @Override
-    public Optional<User> findById(Long id) {
+    public Optional<UserEntity> findById(Long id) {
         try (Session session = sessionFactory.openSession()) {
-            User user = session.get(User.class, id);
-            logger.debug("Поиск пользователя по id={}: {}", id, user != null ? "найден" : "не найден");
-            return Optional.ofNullable(user);
+            UserEntity userEntity = session.get(UserEntity.class, id);
+            logger.debug("Поиск пользователя по id={}: {}", id, userEntity != null ? "найден" : "не найден");
+            return Optional.ofNullable(userEntity);
         } catch (Exception ex) {
             logger.error("Ошибка при поиске пользователя по id={}", id, ex);
             throw new DaoException("Не удалось найти пользователя по id=" + id, ex);
@@ -61,11 +61,11 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public List<User> findAll() {
+    public List<UserEntity> findAll() {
         try (Session session = sessionFactory.openSession()) {
-            List<User> users = session.createQuery("FROM User ORDER BY id", User.class).list();
-            logger.debug("Получено пользователей из БД: {}", users.size());
-            return users;
+            List<UserEntity> userEntities = session.createQuery("FROM User ORDER BY id", UserEntity.class).list();
+            logger.debug("Получено пользователей из БД: {}", userEntities.size());
+            return userEntities;
         } catch (Exception ex) {
             logger.error("Ошибка при получении списка пользователей", ex);
             throw new DaoException("Не удалось получить список пользователей", ex);
@@ -73,17 +73,17 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public User update(User user) {
+    public UserEntity update(UserEntity userEntity) {
         Transaction transaction = null;
         try (Session session = sessionFactory.openSession()) {
             transaction = session.beginTransaction();
-            User merged = session.merge(user);
+            UserEntity merged = session.merge(userEntity);
             transaction.commit();
             logger.debug("Пользователь обновлён: {}", merged);
             return merged;
         } catch (Exception ex) {
             rollback(transaction);
-            logger.error("Ошибка при обновлении пользователя: {}", user, ex);
+            logger.error("Ошибка при обновлении пользователя: {}", userEntity, ex);
             throw new DaoException("Не удалось обновить пользователя", ex);
         }
     }
@@ -93,9 +93,9 @@ public class UserDaoImpl implements UserDao {
         Transaction transaction = null;
         try (Session session = sessionFactory.openSession()) {
             transaction = session.beginTransaction();
-            User user = session.get(User.class, id);
-            if (user != null) {
-                session.remove(user);
+            UserEntity userEntity = session.get(UserEntity.class, id);
+            if (userEntity != null) {
+                session.remove(userEntity);
                 logger.debug("Пользователь удалён: id={}", id);
             } else {
                 logger.warn("Попытка удалить несуществующего пользователя: id={}", id);

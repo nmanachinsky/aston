@@ -1,7 +1,7 @@
 package com.aston.userservice.service;
 
 import com.aston.userservice.dao.UserDao;
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +28,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User createUser(String name, String email, Integer age) {
+    public UserEntity createUser(String name, String email, Integer age) {
         validateName(name);
         validateEmail(email);
         validateAge(age);
@@ -37,14 +37,14 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Пользователь с email=" + email + " уже существует");
         }
 
-        User user = new User(name, email, age, LocalDateTime.now());
-        User saved = userDao.save(user);
+        UserEntity userEntity = new UserEntity(name, email, age, LocalDateTime.now());
+        UserEntity saved = userDao.save(userEntity);
         logger.info("Создан новый пользователь: id={}, email={}", saved.getId(), saved.getEmail());
         return saved;
     }
 
     @Override
-    public User getUserById(Long id) {
+    public UserEntity getUserById(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Идентификатор пользователя не должен быть null");
         }
@@ -53,14 +53,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<User> getAllUsers() {
-        List<User> users = userDao.findAll();
-        logger.info("Получено пользователей: {}", users.size());
-        return users;
+    public List<UserEntity> getAllUsers() {
+        List<UserEntity> userEntities = userDao.findAll();
+        logger.info("Получено пользователей: {}", userEntities.size());
+        return userEntities;
     }
 
     @Override
-    public User updateUser(Long id, String name, String email, Integer age) {
+    public UserEntity updateUser(Long id, String name, String email, Integer age) {
         if (id == null) {
             throw new IllegalArgumentException("Идентификатор пользователя не должен быть null");
         }
@@ -68,7 +68,7 @@ public class UserServiceImpl implements UserService {
         validateEmail(email);
         validateAge(age);
 
-        User existing = userDao.findById(id)
+        UserEntity existing = userDao.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
         if (!existing.getEmail().equalsIgnoreCase(email) && userDao.existsByEmail(email)) {
@@ -79,7 +79,7 @@ public class UserServiceImpl implements UserService {
         existing.setEmail(email);
         existing.setAge(age);
 
-        User updated = userDao.update(existing);
+        UserEntity updated = userDao.update(existing);
         logger.info("Пользователь обновлён: id={}", updated.getId());
         return updated;
     }
