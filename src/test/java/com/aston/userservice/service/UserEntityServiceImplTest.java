@@ -1,7 +1,7 @@
 package com.aston.userservice.service;
 
 import com.aston.userservice.dao.UserDao;
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.UserNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,11 +20,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Модульные тесты UserServiceImpl")
-class UserServiceImplTest {
+class UserEntityServiceImplTest {
 
     @Mock
     private UserDao userDao;
@@ -32,12 +36,12 @@ class UserServiceImplTest {
     @InjectMocks
     private UserServiceImpl userService;
 
-    private User testUser;
+    private UserEntity testUserEntity;
 
     @BeforeEach
     void setUp() {
-        testUser = new User("Иван Иванов", "ivan@example.com", 30, LocalDateTime.now());
-        testUser.setId(1L);
+        testUserEntity = new UserEntity("Иван Иванов", "ivan@example.com", 30, LocalDateTime.now());
+        testUserEntity.setId(1L);
     }
 
     // ─────────────────────── createUser ───────────────────────
@@ -46,15 +50,15 @@ class UserServiceImplTest {
     @DisplayName("createUser: успешное создание пользователя")
     void createUser_ShouldSaveAndReturnUser() {
         when(userDao.existsByEmail("ivan@example.com")).thenReturn(false);
-        when(userDao.save(any(User.class))).thenReturn(testUser);
+        when(userDao.save(any(UserEntity.class))).thenReturn(testUserEntity);
 
-        User result = userService.createUser("Иван Иванов", "ivan@example.com", 30);
+        UserEntity result = userService.createUser("Иван Иванов", "ivan@example.com", 30);
 
         assertThat(result).isNotNull();
         assertThat(result.getName()).isEqualTo("Иван Иванов");
         assertThat(result.getEmail()).isEqualTo("ivan@example.com");
 
-        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        ArgumentCaptor<UserEntity> captor = ArgumentCaptor.forClass(UserEntity.class);
         verify(userDao).save(captor.capture());
         assertThat(captor.getValue().getCreatedAt()).isNotNull();
     }
@@ -108,11 +112,11 @@ class UserServiceImplTest {
     @Test
     @DisplayName("getUserById: возвращает пользователя при нахождении")
     void getUserById_WhenExists_ShouldReturnUser() {
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
 
-        User result = userService.getUserById(1L);
+        UserEntity result = userService.getUserById(1L);
 
-        assertThat(result).isEqualTo(testUser);
+        assertThat(result).isEqualTo(testUserEntity);
         verify(userDao).findById(1L);
     }
 
@@ -140,11 +144,11 @@ class UserServiceImplTest {
     @Test
     @DisplayName("getAllUsers: возвращает список пользователей")
     void getAllUsers_ShouldReturnAllUsers() {
-        List<User> expected = List.of(testUser,
-                new User("Петр Петров", "petr@example.com", 40, LocalDateTime.now()));
+        List<UserEntity> expected = List.of(testUserEntity,
+                new UserEntity("Петр Петров", "petr@example.com", 40, LocalDateTime.now()));
         when(userDao.findAll()).thenReturn(expected);
 
-        List<User> result = userService.getAllUsers();
+        List<UserEntity> result = userService.getAllUsers();
 
         assertThat(result).hasSize(2).isEqualTo(expected);
     }
@@ -154,7 +158,7 @@ class UserServiceImplTest {
     void getAllUsers_WhenEmpty_ShouldReturnEmptyList() {
         when(userDao.findAll()).thenReturn(List.of());
 
-        List<User> result = userService.getAllUsers();
+        List<UserEntity> result = userService.getAllUsers();
 
         assertThat(result).isEmpty();
     }
@@ -164,14 +168,14 @@ class UserServiceImplTest {
     @Test
     @DisplayName("updateUser: успешное обновление пользователя")
     void updateUser_ShouldUpdateAndReturnUser() {
-        User updated = new User("Иван Обновлённый", "ivan_new@example.com", 31, testUser.getCreatedAt());
+        UserEntity updated = new UserEntity("Иван Обновлённый", "ivan_new@example.com", 31, testUserEntity.getCreatedAt());
         updated.setId(1L);
 
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
         when(userDao.existsByEmail("ivan_new@example.com")).thenReturn(false);
-        when(userDao.update(any(User.class))).thenReturn(updated);
+        when(userDao.update(any(UserEntity.class))).thenReturn(updated);
 
-        User result = userService.updateUser(1L, "Иван Обновлённый", "ivan_new@example.com", 31);
+        UserEntity result = userService.updateUser(1L, "Иван Обновлённый", "ivan_new@example.com", 31);
 
         assertThat(result.getName()).isEqualTo("Иван Обновлённый");
         assertThat(result.getEmail()).isEqualTo("ivan_new@example.com");
@@ -180,8 +184,8 @@ class UserServiceImplTest {
     @Test
     @DisplayName("updateUser: использование того же email не проверяет уникальность")
     void updateUser_WhenSameEmail_ShouldNotCheckUniqueness() {
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUser));
-        when(userDao.update(any(User.class))).thenReturn(testUser);
+        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
+        when(userDao.update(any(UserEntity.class))).thenReturn(testUserEntity);
 
         userService.updateUser(1L, "Иван Обновлённый", "ivan@example.com", 31);
 
@@ -202,7 +206,7 @@ class UserServiceImplTest {
     @Test
     @DisplayName("deleteUser: успешное удаление пользователя")
     void deleteUser_WhenExists_ShouldDelete() {
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
         doNothing().when(userDao).deleteById(1L);
 
         userService.deleteUser(1L);

@@ -1,15 +1,10 @@
 package com.aston.userservice.dao;
 
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.DaoException;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -23,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
 @DisplayName("Интеграционные тесты UserDaoImpl (Testcontainers)")
-class UserDaoImplTest {
+class UserEntityDaoImplTest {
 
     @Container
     static final PostgreSQLContainer<?> POSTGRES =
@@ -46,7 +41,7 @@ class UserDaoImplTest {
         cfg.setProperty("hibernate.hbm2ddl.auto", "create-drop");
         cfg.setProperty("hibernate.show_sql", "false");
         cfg.setProperty("hibernate.jdbc.time_zone", "UTC");
-        cfg.addAnnotatedClass(User.class);
+        cfg.addAnnotatedClass(UserEntity.class);
         sessionFactory = cfg.buildSessionFactory();
     }
 
@@ -77,9 +72,9 @@ class UserDaoImplTest {
     @Test
     @DisplayName("save: сохраняет пользователя и присваивает id")
     void save_ShouldPersistUserAndAssignId() {
-        User user = buildUser("Анна", "anna@example.com", 25);
+        UserEntity userEntity = buildUser("Анна", "anna@example.com", 25);
 
-        User saved = userDao.save(user);
+        UserEntity saved = userDao.save(userEntity);
 
         assertThat(saved.getId()).isNotNull().isPositive();
         assertThat(saved.getName()).isEqualTo("Анна");
@@ -100,9 +95,9 @@ class UserDaoImplTest {
     @Test
     @DisplayName("findById: возвращает пользователя по существующему id")
     void findById_WhenExists_ShouldReturnUser() {
-        User saved = userDao.save(buildUser("Борис", "boris@example.com", 35));
+        UserEntity saved = userDao.save(buildUser("Борис", "boris@example.com", 35));
 
-        Optional<User> found = userDao.findById(saved.getId());
+        Optional<UserEntity> found = userDao.findById(saved.getId());
 
         assertThat(found).isPresent();
         assertThat(found.get().getEmail()).isEqualTo("boris@example.com");
@@ -111,7 +106,7 @@ class UserDaoImplTest {
     @Test
     @DisplayName("findById: возвращает пустой Optional для несуществующего id")
     void findById_WhenNotExists_ShouldReturnEmpty() {
-        Optional<User> found = userDao.findById(9999L);
+        Optional<UserEntity> found = userDao.findById(9999L);
 
         assertThat(found).isEmpty();
     }
@@ -125,17 +120,17 @@ class UserDaoImplTest {
         userDao.save(buildUser("Второй", "second@example.com", 22));
         userDao.save(buildUser("Третий", "third@example.com", 24));
 
-        List<User> users = userDao.findAll();
+        List<UserEntity> userEntities = userDao.findAll();
 
-        assertThat(users).hasSize(3);
+        assertThat(userEntities).hasSize(3);
     }
 
     @Test
     @DisplayName("findAll: возвращает пустой список если таблица пуста")
     void findAll_WhenEmpty_ShouldReturnEmptyList() {
-        List<User> users = userDao.findAll();
+        List<UserEntity> userEntities = userDao.findAll();
 
-        assertThat(users).isEmpty();
+        assertThat(userEntities).isEmpty();
     }
 
     // ─────────────────────── update ───────────────────────
@@ -143,18 +138,18 @@ class UserDaoImplTest {
     @Test
     @DisplayName("update: обновляет поля пользователя в БД")
     void update_ShouldModifyUserFields() {
-        User saved = userDao.save(buildUser("Старое Имя", "old@example.com", 20));
+        UserEntity saved = userDao.save(buildUser("Старое Имя", "old@example.com", 20));
 
         saved.setName("Новое Имя");
         saved.setEmail("new@example.com");
         saved.setAge(21);
-        User updated = userDao.update(saved);
+        UserEntity updated = userDao.update(saved);
 
         assertThat(updated.getName()).isEqualTo("Новое Имя");
         assertThat(updated.getEmail()).isEqualTo("new@example.com");
         assertThat(updated.getAge()).isEqualTo(21);
 
-        Optional<User> reloaded = userDao.findById(saved.getId());
+        Optional<UserEntity> reloaded = userDao.findById(saved.getId());
         assertThat(reloaded).isPresent();
         assertThat(reloaded.get().getName()).isEqualTo("Новое Имя");
     }
@@ -164,7 +159,7 @@ class UserDaoImplTest {
     @Test
     @DisplayName("deleteById: удаляет пользователя из БД")
     void deleteById_WhenExists_ShouldRemoveUser() {
-        User saved = userDao.save(buildUser("Временный", "temp@example.com", 18));
+        UserEntity saved = userDao.save(buildUser("Временный", "temp@example.com", 18));
         Long id = saved.getId();
 
         userDao.deleteById(id);
@@ -198,7 +193,7 @@ class UserDaoImplTest {
 
     // ─────────────────────── helper ───────────────────────
 
-    private User buildUser(String name, String email, int age) {
-        return new User(name, email, age, LocalDateTime.now());
+    private UserEntity buildUser(String name, String email, int age) {
+        return new UserEntity(name, email, age, LocalDateTime.now());
     }
 }
