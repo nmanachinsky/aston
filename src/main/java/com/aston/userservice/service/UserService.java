@@ -1,6 +1,6 @@
 package com.aston.userservice.service;
 
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.UserNotFoundException;
 
 import java.util.List;
@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Интерфейс сервиса для управления пользователями.
  *
- * <p>Определяет бизнес-операции над сущностью {@link User}.
+ * <p>Определяет бизнес-операции над сущностью {@link UserEntity}.
  * Сервис является промежуточным слоем между консольным интерфейсом
  * и уровнем доступа к данным {@link com.aston.userservice.dao.UserDao}.</p>
  */
@@ -26,7 +26,7 @@ public interface UserService {
      * @return созданный пользователь с присвоенным идентификатором
      * @throws IllegalArgumentException если email уже используется или данные некорректны
      */
-    User createUser(String name, String email, Integer age);
+    UserEntity createUser(String name, String email, Integer age);
 
     /**
      * Находит пользователя по идентификатору.
@@ -35,14 +35,14 @@ public interface UserService {
      * @return найденный пользователь
      * @throws UserNotFoundException если пользователь с указанным {@code id} не существует
      */
-    User getUserById(Long id);
+    UserEntity getUserById(Long id);
 
     /**
      * Возвращает список всех зарегистрированных пользователей.
      *
      * @return список всех пользователей; пустой список, если пользователей нет
      */
-    List<User> getAllUsers();
+    List<UserEntity> getAllUsers();
 
     /**
      * Обновляет данные существующего пользователя.
@@ -57,7 +57,7 @@ public interface UserService {
      * @throws UserNotFoundException    если пользователь с указанным {@code id} не существует
      * @throws IllegalArgumentException если новый email уже используется другим пользователем
      */
-    User updateUser(Long id, String name, String email, Integer age);
+    UserEntity updateUser(Long id, String name, String email, Integer age);
 
     /**
      * Удаляет пользователя по идентификатору.

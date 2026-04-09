@@ -1,6 +1,6 @@
 package com.aston.userservice.console;
 
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.UserNotFoundException;
 import com.aston.userservice.service.UserService;
 import org.slf4j.Logger;
@@ -80,7 +80,7 @@ public class ConsoleMenu {
 
         try {
             int age = Integer.parseInt(ageInput);
-            User created = userService.createUser(name, email, age);
+            UserEntity created = userService.createUser(name, email, age);
             System.out.println("Пользователь создан:\n" + formatUser(created));
         } catch (NumberFormatException ex) {
             System.out.println("Ошибка: возраст должен быть числом.");
@@ -96,8 +96,8 @@ public class ConsoleMenu {
 
         try {
             long id = Long.parseLong(idInput);
-            User user = userService.getUserById(id);
-            System.out.println("Найден:\n" + formatUser(user));
+            UserEntity userEntity = userService.getUserById(id);
+            System.out.println("Найден:\n" + formatUser(userEntity));
         } catch (NumberFormatException ex) {
             System.out.println("Ошибка: ID должен быть числом.");
         } catch (UserNotFoundException ex) {
@@ -107,12 +107,12 @@ public class ConsoleMenu {
 
     private void handleFindAll() {
         System.out.println(SEPARATOR);
-        List<User> users = userService.getAllUsers();
-        if (users.isEmpty()) {
+        List<UserEntity> userEntities = userService.getAllUsers();
+        if (userEntities.isEmpty()) {
             System.out.println("Список пользователей пуст.");
         } else {
-            System.out.println("Всего пользователей: " + users.size());
-            users.forEach(u -> System.out.println(formatUser(u)));
+            System.out.println("Всего пользователей: " + userEntities.size());
+            userEntities.forEach(u -> System.out.println(formatUser(u)));
         }
     }
 
@@ -131,7 +131,7 @@ public class ConsoleMenu {
             String ageInput = scanner.nextLine().trim();
             int age = Integer.parseInt(ageInput);
 
-            User updated = userService.updateUser(id, name, email, age);
+            UserEntity updated = userService.updateUser(id, name, email, age);
             System.out.println("Пользователь обновлён:\n" + formatUser(updated));
         } catch (NumberFormatException ex) {
             System.out.println("Ошибка: некорректный числовой ввод.");
@@ -158,11 +158,11 @@ public class ConsoleMenu {
         }
     }
 
-    private String formatUser(User user) {
+    private String formatUser(UserEntity userEntity) {
         return String.format(
                 "  ID:         %d%n  Имя:        %s%n  Email:      %s%n  Возраст:    %d%n  Создан:     %s",
-                user.getId(), user.getName(), user.getEmail(),
-                user.getAge(), user.getCreatedAt()
+                userEntity.getId(), userEntity.getName(), userEntity.getEmail(),
+                userEntity.getAge(), userEntity.getCreatedAt()
         );
     }
 }

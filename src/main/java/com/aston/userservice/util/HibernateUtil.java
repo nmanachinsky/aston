@@ -1,6 +1,6 @@
 package com.aston.userservice.util;
 
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.slf4j.Logger;
@@ -46,7 +46,7 @@ public final class HibernateUtil {
             logger.info("Инициализация Hibernate SessionFactory...");
             Configuration configuration = new Configuration();
             configuration.configure("hibernate.cfg.xml");
-            configuration.addAnnotatedClass(User.class);
+            configuration.addAnnotatedClass(UserEntity.class);
             SessionFactory factory = configuration.buildSessionFactory();
             logger.info("Hibernate SessionFactory успешно инициализирована");
             return factory;

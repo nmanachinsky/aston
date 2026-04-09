@@ -15,10 +15,10 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "users")
-public class User {
+public class UserEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false, updatable = false)
     private Long id;
 
@@ -34,10 +34,10 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public User() {
+    public UserEntity() {
     }
 
-    public User(String name, String email, Integer age, LocalDateTime createdAt) {
+    public UserEntity(String name, String email, Integer age, LocalDateTime createdAt) {
         this.name = name;
         this.email = email;
         this.age = age;
@@ -91,7 +91,7 @@ public class User {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof User other)) return false;
+        if (!(o instanceof UserEntity other)) return false;
         if (id == null) return false;
         return Objects.equals(id, other.id);
     }

@@ -1,13 +1,13 @@
 package com.aston.userservice.dao;
 
-import com.aston.userservice.entity.User;
+import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.DaoException;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Интерфейс объекта доступа к данным (DAO) для сущности {@link User}.
+ * Интерфейс объекта доступа к данным (DAO) для сущности {@link UserEntity}.
  *
  * <p>Определяет контракт для выполнения CRUD-операций над пользователями
  * в базе данных. Реализации данного интерфейса несут ответственность
@@ -18,11 +18,11 @@ public interface UserDao {
     /**
      * Сохраняет нового пользователя в базе данных.
      *
-     * @param user сущность пользователя для сохранения; не должна быть {@code null}
+     * @param userEntity сущность пользователя для сохранения; не должна быть {@code null}
      * @return сохранённый пользователь с присвоенным идентификатором
      * @throws DaoException если возникла ошибка при сохранении
      */
-    User save(User user);
+    UserEntity save(UserEntity userEntity);
 
     /**
      * Находит пользователя по его идентификатору.
@@ -31,7 +31,7 @@ public interface UserDao {
      * @return {@link Optional} содержащий пользователя, если найден, иначе пустой {@link Optional}
      * @throws DaoException если возникла ошибка при поиске
      */
-    Optional<User> findById(Long id);
+    Optional<UserEntity> findById(Long id);
 
     /**
      * Возвращает список всех пользователей из базы данных.
@@ -39,16 +39,16 @@ public interface UserDao {
      * @return неизменяемый список всех пользователей; пустой список, если пользователей нет
      * @throws DaoException если возникла ошибка при получении данных
      */
-    List<User> findAll();
+    List<UserEntity> findAll();
 
     /**
      * Обновляет данные существующего пользователя в базе данных.
      *
-     * @param user сущность пользователя с обновлёнными данными; не должна быть {@code null}
+     * @param userEntity сущность пользователя с обновлёнными данными; не должна быть {@code null}
      * @return обновлённый пользователь
      * @throws DaoException если возникла ошибка при обновлении
      */
-    User update(User user);
+    UserEntity update(UserEntity userEntity);
 
     /**
      * Удаляет пользователя по его идентификатору.
