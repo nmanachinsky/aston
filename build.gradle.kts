@@ -1,5 +1,7 @@
 plugins {
     id("java")
+    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.spring.dependency.management)
 }
 
 group = "com.aston"
@@ -16,26 +18,21 @@ repositories {
 }
 
 dependencies {
-    implementation(libs.hibernate.core)
-    implementation(libs.postgresql)
-    implementation(libs.slf4j.api)
-    implementation(libs.logback.classic)
+    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.validation)
+    runtimeOnly(libs.postgresql)
 
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.launcher)
-    testImplementation(libs.mockito.core)
-    testImplementation(libs.mockito.junit.jupiter)
-    testImplementation(libs.assertj.core)
-    testImplementation(libs.testcontainers.core)
+    testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.testcontainers.postgresql)
-    testImplementation(libs.testcontainers.junit)
-}
-
-tasks.test {
-    useJUnitPlatform()
+    testImplementation(libs.testcontainers.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
 }

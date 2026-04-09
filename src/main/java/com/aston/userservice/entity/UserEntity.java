@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
@@ -18,7 +20,8 @@ import java.util.Objects;
 public class UserEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_id_seq")
+    @SequenceGenerator(name = "users_id_seq", sequenceName = "users_id_seq", allocationSize = 1)
     @Column(name = "id", nullable = false, updatable = false)
     private Long id;
 
@@ -37,11 +40,18 @@ public class UserEntity {
     public UserEntity() {
     }
 
-    public UserEntity(String name, String email, Integer age, LocalDateTime createdAt) {
+    public UserEntity(String name, String email, Integer age) {
         this.name = name;
         this.email = email;
         this.age = age;
-        this.createdAt = createdAt;
+    }
+
+    /**
+     * Автоматически проставляет время создания перед первым сохранением в БД.
+     */
+    @PrePersist
+    void prePersist() {
+        this.createdAt = LocalDateTime.now();
     }
 
     public Long getId() {
