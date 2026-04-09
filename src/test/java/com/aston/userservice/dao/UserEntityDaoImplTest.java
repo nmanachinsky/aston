@@ -77,10 +77,13 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("save: сохраняет пользователя и присваивает id")
     void save_ShouldPersistUserAndAssignId() {
+        // given
         UserEntity userEntity = buildUser("Анна", "anna@example.com", 25);
 
+        // when
         UserEntity saved = userDao.save(userEntity);
 
+        // then
         assertThat(saved.getId()).isNotNull().isPositive();
         assertThat(saved.getName()).isEqualTo("Анна");
         assertThat(saved.getEmail()).isEqualTo("anna@example.com");
@@ -89,8 +92,10 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("save: дублирующийся email бросает DaoException")
     void save_WhenDuplicateEmail_ShouldThrowDaoException() {
+        // given
         userDao.save(buildUser("Анна", "anna@example.com", 25));
 
+        // when / then
         assertThatThrownBy(() -> userDao.save(buildUser("Другой", "anna@example.com", 30)))
                 .isInstanceOf(DaoException.class);
     }
@@ -100,10 +105,13 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("findById: возвращает пользователя по существующему id")
     void findById_WhenExists_ShouldReturnUser() {
+        // given
         UserEntity saved = userDao.save(buildUser("Борис", "boris@example.com", 35));
 
+        // when
         Optional<UserEntity> found = userDao.findById(saved.getId());
 
+        // then
         assertThat(found).isPresent();
         assertThat(found.get().getEmail()).isEqualTo("boris@example.com");
     }
@@ -111,8 +119,10 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("findById: возвращает пустой Optional для несуществующего id")
     void findById_WhenNotExists_ShouldReturnEmpty() {
+        // when
         Optional<UserEntity> found = userDao.findById(9999L);
 
+        // then
         assertThat(found).isEmpty();
     }
 
@@ -121,20 +131,25 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("findAll: возвращает всех сохранённых пользователей")
     void findAll_ShouldReturnAllUsers() {
+        // given
         userDao.save(buildUser("Первый", "first@example.com", 20));
         userDao.save(buildUser("Второй", "second@example.com", 22));
         userDao.save(buildUser("Третий", "third@example.com", 24));
 
+        // when
         List<UserEntity> userEntities = userDao.findAll();
 
+        // then
         assertThat(userEntities).hasSize(3);
     }
 
     @Test
     @DisplayName("findAll: возвращает пустой список если таблица пуста")
     void findAll_WhenEmpty_ShouldReturnEmptyList() {
+        // when
         List<UserEntity> userEntities = userDao.findAll();
 
+        // then
         assertThat(userEntities).isEmpty();
     }
 
@@ -143,13 +158,16 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("update: обновляет поля пользователя в БД")
     void update_ShouldModifyUserFields() {
+        // given
         UserEntity saved = userDao.save(buildUser("Старое Имя", "old@example.com", 20));
-
         saved.setName("Новое Имя");
         saved.setEmail("new@example.com");
         saved.setAge(21);
+
+        // when
         UserEntity updated = userDao.update(saved);
 
+        // then
         assertThat(updated.getName()).isEqualTo("Новое Имя");
         assertThat(updated.getEmail()).isEqualTo("new@example.com");
         assertThat(updated.getAge()).isEqualTo(21);
@@ -164,20 +182,22 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("deleteById: удаляет пользователя из БД")
     void deleteById_WhenExists_ShouldRemoveUser() {
+        // given
         UserEntity saved = userDao.save(buildUser("Временный", "temp@example.com", 18));
         Long id = saved.getId();
 
+        // when
         userDao.deleteById(id);
 
+        // then
         assertThat(userDao.findById(id)).isEmpty();
     }
 
     @Test
     @DisplayName("deleteById: не бросает исключение при удалении несуществующего пользователя")
     void deleteById_WhenNotExists_ShouldNotThrow() {
-        // Метод тихо пропускает удаление несуществующей записи
+        // given / when / then — метод тихо пропускает удаление несуществующей записи, исключение не бросается
         userDao.deleteById(9999L);
-        // Нет исключения — тест проходит
     }
 
     // ─────────────────────── existsByEmail ───────────────────────
@@ -185,14 +205,17 @@ class UserEntityDaoImplTest {
     @Test
     @DisplayName("existsByEmail: возвращает true если email существует")
     void existsByEmail_WhenEmailExists_ShouldReturnTrue() {
+        // given
         userDao.save(buildUser("Владимир", "vlad@example.com", 28));
 
+        // when / then
         assertThat(userDao.existsByEmail("vlad@example.com")).isTrue();
     }
 
     @Test
     @DisplayName("existsByEmail: возвращает false если email не существует")
     void existsByEmail_WhenEmailNotExists_ShouldReturnFalse() {
+        // when / then
         assertThat(userDao.existsByEmail("nonexistent@example.com")).isFalse();
     }
 
