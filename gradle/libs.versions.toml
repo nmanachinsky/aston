@@ -19,5 +19,8 @@ spring-boot-starter-test        = { module = "org.springframework.boot:spring-bo
 postgresql                      = { module = "org.postgresql:postgresql",             version.ref = "postgresql" }
 
 # --- Testcontainers ---
-testcontainers-postgresql       = { module = "org.testcontainers:postgresql",         version.ref = "testcontainers" }
-testcontainers-junit-jupiter    = { module = "org.testcontainers:junit-jupiter",      version.ref = "testcontainers" }
+testcontainers-postgresql       = { module = "org.testcontainers:postgresql",              version.ref = "testcontainers" }
+testcontainers-junit-jupiter    = { module = "org.testcontainers:junit-jupiter",           version.ref = "testcontainers" }
+
+# --- Тестовый runtime ---
+junit-platform-launcher         = { module = "org.junit.platform:junit-platform-launcher" }
