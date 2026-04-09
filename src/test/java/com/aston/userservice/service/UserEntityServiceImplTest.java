@@ -1,13 +1,15 @@
 package com.aston.userservice.service;
 
-import com.aston.userservice.dao.UserDao;
+import com.aston.userservice.dto.UserCreateRequest;
+import com.aston.userservice.dto.UserResponse;
+import com.aston.userservice.dto.UserUpdateRequest;
 import com.aston.userservice.entity.UserEntity;
 import com.aston.userservice.exception.UserNotFoundException;
+import com.aston.userservice.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -19,11 +21,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,135 +30,114 @@ import static org.mockito.Mockito.when;
 class UserEntityServiceImplTest {
 
     @Mock
-    private UserDao userDao;
+    private UserRepository userRepository;
 
     @InjectMocks
     private UserServiceImpl userService;
 
-    private UserEntity testUserEntity;
+    private UserEntity testEntity;
 
     @BeforeEach
     void setUp() {
-        testUserEntity = new UserEntity("Иван Иванов", "ivan@example.com", 30, LocalDateTime.now());
-        testUserEntity.setId(1L);
+        testEntity = new UserEntity("Иван Иванов", "ivan@example.com", 30);
+        testEntity.setId(1L);
+        // Эмулируем @PrePersist — в unit-тестах JPA lifecycle не срабатывает
+        testEntity.setCreatedAt(LocalDateTime.now());
     }
 
     // ─────────────────────── createUser ───────────────────────
 
     @Test
     @DisplayName("createUser: успешное создание пользователя")
-    void createUser_ShouldSaveAndReturnUser() {
-        when(userDao.existsByEmail("ivan@example.com")).thenReturn(false);
-        when(userDao.save(any(UserEntity.class))).thenReturn(testUserEntity);
+    void createUser_ShouldSaveAndReturnResponse() {
+        // given
+        UserCreateRequest request = new UserCreateRequest("Иван Иванов", "ivan@example.com", 30);
+        when(userRepository.existsByEmail("ivan@example.com")).thenReturn(false);
+        when(userRepository.save(any(UserEntity.class))).thenReturn(testEntity);
 
-        UserEntity result = userService.createUser("Иван Иванов", "ivan@example.com", 30);
+        // when
+        UserResponse result = userService.createUser(request);
 
-        assertThat(result).isNotNull();
-        assertThat(result.getName()).isEqualTo("Иван Иванов");
-        assertThat(result.getEmail()).isEqualTo("ivan@example.com");
-
-        ArgumentCaptor<UserEntity> captor = ArgumentCaptor.forClass(UserEntity.class);
-        verify(userDao).save(captor.capture());
-        assertThat(captor.getValue().getCreatedAt()).isNotNull();
+        // then
+        assertThat(result.name()).isEqualTo("Иван Иванов");
+        assertThat(result.email()).isEqualTo("ivan@example.com");
+        assertThat(result.age()).isEqualTo(30);
+        verify(userRepository).save(any(UserEntity.class));
     }
 
     @Test
     @DisplayName("createUser: дублирующийся email бросает исключение")
     void createUser_WhenEmailAlreadyExists_ShouldThrowIllegalArgument() {
-        when(userDao.existsByEmail("ivan@example.com")).thenReturn(true);
+        // given
+        UserCreateRequest request = new UserCreateRequest("Иван", "ivan@example.com", 25);
+        when(userRepository.existsByEmail("ivan@example.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> userService.createUser("Иван", "ivan@example.com", 25))
+        // when / then
+        assertThatThrownBy(() -> userService.createUser(request))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("ivan@example.com");
 
-        verify(userDao, never()).save(any());
-    }
-
-    @Test
-    @DisplayName("createUser: пустое имя бросает исключение")
-    void createUser_WhenNameIsBlank_ShouldThrowIllegalArgument() {
-        assertThatThrownBy(() -> userService.createUser("  ", "ivan@example.com", 25))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Имя");
-
-        verifyNoInteractions(userDao);
-    }
-
-    @Test
-    @DisplayName("createUser: некорректный email бросает исключение")
-    void createUser_WhenEmailIsInvalid_ShouldThrowIllegalArgument() {
-        assertThatThrownBy(() -> userService.createUser("Иван", "not-an-email", 25))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("email");
-
-        verifyNoInteractions(userDao);
-    }
-
-    @Test
-    @DisplayName("createUser: недопустимый возраст бросает исключение")
-    void createUser_WhenAgeIsInvalid_ShouldThrowIllegalArgument() {
-        assertThatThrownBy(() -> userService.createUser("Иван", "ivan@example.com", 0))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Возраст");
-
-        assertThatThrownBy(() -> userService.createUser("Иван", "ivan@example.com", 200))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Возраст");
+        verify(userRepository, never()).save(any());
     }
 
     // ─────────────────────── getUserById ───────────────────────
 
     @Test
-    @DisplayName("getUserById: возвращает пользователя при нахождении")
-    void getUserById_WhenExists_ShouldReturnUser() {
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
+    @DisplayName("getUserById: возвращает DTO при нахождении")
+    void getUserById_WhenExists_ShouldReturnResponse() {
+        // given
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testEntity));
 
-        UserEntity result = userService.getUserById(1L);
+        // when
+        UserResponse result = userService.getUserById(1L);
 
-        assertThat(result).isEqualTo(testUserEntity);
-        verify(userDao).findById(1L);
+        // then
+        assertThat(result.id()).isEqualTo(1L);
+        assertThat(result.email()).isEqualTo("ivan@example.com");
     }
 
     @Test
     @DisplayName("getUserById: бросает UserNotFoundException если не найден")
     void getUserById_WhenNotExists_ShouldThrowUserNotFound() {
-        when(userDao.findById(99L)).thenReturn(Optional.empty());
+        // given
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
+        // when / then
         assertThatThrownBy(() -> userService.getUserById(99L))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("99");
     }
 
-    @Test
-    @DisplayName("getUserById: null id бросает исключение")
-    void getUserById_WhenIdIsNull_ShouldThrowIllegalArgument() {
-        assertThatThrownBy(() -> userService.getUserById(null))
-                .isInstanceOf(IllegalArgumentException.class);
-
-        verifyNoInteractions(userDao);
-    }
-
     // ─────────────────────── getAllUsers ───────────────────────
 
     @Test
-    @DisplayName("getAllUsers: возвращает список пользователей")
+    @DisplayName("getAllUsers: возвращает список DTO")
     void getAllUsers_ShouldReturnAllUsers() {
-        List<UserEntity> expected = List.of(testUserEntity,
-                new UserEntity("Петр Петров", "petr@example.com", 40, LocalDateTime.now()));
-        when(userDao.findAll()).thenReturn(expected);
+        // given
+        UserEntity second = new UserEntity("Пётр Петров", "petr@example.com", 40);
+        second.setId(2L);
+        second.setCreatedAt(LocalDateTime.now());
+        when(userRepository.findAll()).thenReturn(List.of(testEntity, second));
 
-        List<UserEntity> result = userService.getAllUsers();
+        // when
+        List<UserResponse> result = userService.getAllUsers();
 
-        assertThat(result).hasSize(2).isEqualTo(expected);
+        // then
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).email()).isEqualTo("ivan@example.com");
+        assertThat(result.get(1).email()).isEqualTo("petr@example.com");
     }
 
     @Test
     @DisplayName("getAllUsers: возвращает пустой список если пользователей нет")
     void getAllUsers_WhenEmpty_ShouldReturnEmptyList() {
-        when(userDao.findAll()).thenReturn(List.of());
+        // given
+        when(userRepository.findAll()).thenReturn(List.of());
 
-        List<UserEntity> result = userService.getAllUsers();
+        // when
+        List<UserResponse> result = userService.getAllUsers();
 
+        // then
         assertThat(result).isEmpty();
     }
 
@@ -167,50 +145,50 @@ class UserEntityServiceImplTest {
 
     @Test
     @DisplayName("updateUser: успешное обновление пользователя")
-    void updateUser_ShouldUpdateAndReturnUser() {
-        UserEntity updated = new UserEntity("Иван Обновлённый", "ivan_new@example.com", 31, testUserEntity.getCreatedAt());
+    void updateUser_ShouldUpdateAndReturnResponse() {
+        // given
+        UserUpdateRequest request = new UserUpdateRequest("Иван Обновлённый", "ivan_new@example.com", 31);
+        UserEntity updated = new UserEntity("Иван Обновлённый", "ivan_new@example.com", 31);
         updated.setId(1L);
+        updated.setCreatedAt(testEntity.getCreatedAt());
 
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
-        when(userDao.existsByEmail("ivan_new@example.com")).thenReturn(false);
-        when(userDao.update(any(UserEntity.class))).thenReturn(updated);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testEntity));
+        when(userRepository.existsByEmailAndIdNot("ivan_new@example.com", 1L)).thenReturn(false);
+        when(userRepository.save(any(UserEntity.class))).thenReturn(updated);
 
-        UserEntity result = userService.updateUser(1L, "Иван Обновлённый", "ivan_new@example.com", 31);
+        // when
+        UserResponse result = userService.updateUser(1L, request);
 
-        assertThat(result.getName()).isEqualTo("Иван Обновлённый");
-        assertThat(result.getEmail()).isEqualTo("ivan_new@example.com");
+        // then
+        assertThat(result.name()).isEqualTo("Иван Обновлённый");
+        assertThat(result.email()).isEqualTo("ivan_new@example.com");
     }
 
     @Test
-    @DisplayName("updateUser: использование того же email не проверяет уникальность")
-    void updateUser_WhenSameEmail_ShouldNotCheckUniqueness() {
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
-        when(userDao.update(any(UserEntity.class))).thenReturn(testUserEntity);
-
-        userService.updateUser(1L, "Иван Обновлённый", "ivan@example.com", 31);
-
-        verify(userDao, never()).existsByEmail(anyString());
-    }
-
-    @Test
-    @DisplayName("updateUser: новый email уже занят другим пользователем бросает исключение")
+    @DisplayName("updateUser: новый email занят другим пользователем бросает исключение")
     void updateUser_WhenNewEmailAlreadyTaken_ShouldThrowIllegalArgument() {
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
-        when(userDao.existsByEmail("taken@example.com")).thenReturn(true);
+        // given
+        UserUpdateRequest request = new UserUpdateRequest("Иван", "taken@example.com", 30);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testEntity));
+        when(userRepository.existsByEmailAndIdNot("taken@example.com", 1L)).thenReturn(true);
 
-        assertThatThrownBy(() -> userService.updateUser(1L, "Иван", "taken@example.com", 30))
+        // when / then
+        assertThatThrownBy(() -> userService.updateUser(1L, request))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("taken@example.com");
 
-        verify(userDao, never()).update(any());
+        verify(userRepository, never()).save(any());
     }
 
     @Test
     @DisplayName("updateUser: пользователь не найден бросает UserNotFoundException")
     void updateUser_WhenNotFound_ShouldThrowUserNotFound() {
-        when(userDao.findById(99L)).thenReturn(Optional.empty());
+        // given
+        UserUpdateRequest request = new UserUpdateRequest("Имя", "email@example.com", 25);
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.updateUser(99L, "Имя", "email@example.com", 25))
+        // when / then
+        assertThatThrownBy(() -> userService.updateUser(99L, request))
                 .isInstanceOf(UserNotFoundException.class);
     }
 
@@ -219,23 +197,27 @@ class UserEntityServiceImplTest {
     @Test
     @DisplayName("deleteUser: успешное удаление пользователя")
     void deleteUser_WhenExists_ShouldDelete() {
-        when(userDao.findById(1L)).thenReturn(Optional.of(testUserEntity));
-        doNothing().when(userDao).deleteById(1L);
+        // given
+        when(userRepository.existsById(1L)).thenReturn(true);
 
+        // when
         userService.deleteUser(1L);
 
-        verify(userDao).deleteById(1L);
+        // then
+        verify(userRepository).deleteById(1L);
     }
 
     @Test
     @DisplayName("deleteUser: пользователь не найден бросает UserNotFoundException")
     void deleteUser_WhenNotFound_ShouldThrowUserNotFound() {
-        when(userDao.findById(99L)).thenReturn(Optional.empty());
+        // given
+        when(userRepository.existsById(99L)).thenReturn(false);
 
+        // when / then
         assertThatThrownBy(() -> userService.deleteUser(99L))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("99");
 
-        verify(userDao, never()).deleteById(any());
+        verify(userRepository, never()).deleteById(any());
     }
 }
