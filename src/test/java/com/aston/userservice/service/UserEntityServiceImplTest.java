@@ -148,13 +148,8 @@ class UserEntityServiceImplTest {
     void updateUser_ShouldUpdateAndReturnResponse() {
         // given
         UserUpdateRequest request = new UserUpdateRequest("Иван Обновлённый", "ivan_new@example.com", 31);
-        UserEntity updated = new UserEntity("Иван Обновлённый", "ivan_new@example.com", 31);
-        updated.setId(1L);
-        updated.setCreatedAt(testEntity.getCreatedAt());
-
         when(userRepository.findById(1L)).thenReturn(Optional.of(testEntity));
         when(userRepository.existsByEmailAndIdNot("ivan_new@example.com", 1L)).thenReturn(false);
-        when(userRepository.save(any(UserEntity.class))).thenReturn(updated);
 
         // when
         UserResponse result = userService.updateUser(1L, request);
@@ -198,26 +193,26 @@ class UserEntityServiceImplTest {
     @DisplayName("deleteUser: успешное удаление пользователя")
     void deleteUser_WhenExists_ShouldDelete() {
         // given
-        when(userRepository.existsById(1L)).thenReturn(true);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testEntity));
 
         // when
         userService.deleteUser(1L);
 
         // then
-        verify(userRepository).deleteById(1L);
+        verify(userRepository).delete(testEntity);
     }
 
     @Test
     @DisplayName("deleteUser: пользователь не найден бросает UserNotFoundException")
     void deleteUser_WhenNotFound_ShouldThrowUserNotFound() {
         // given
-        when(userRepository.existsById(99L)).thenReturn(false);
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
         // when / then
         assertThatThrownBy(() -> userService.deleteUser(99L))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("99");
 
-        verify(userRepository, never()).deleteById(any());
+        verify(userRepository, never()).delete(any(UserEntity.class));
     }
 }

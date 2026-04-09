@@ -177,6 +177,20 @@ class UserControllerTest {
     }
 
     @Test
+    @DisplayName("PUT /api/users/{id}: возвращает 400 при невалидном теле запроса")
+    void updateUser_WhenInvalidBody_ShouldReturn400() throws Exception {
+        // given — пустое имя и некорректный email
+        UserUpdateRequest request = new UserUpdateRequest("", "not-an-email", 25);
+
+        // when / then
+        mockMvc.perform(put("/api/users/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
     @DisplayName("PUT /api/users/{id}: возвращает 404 если пользователь не найден")
     void updateUser_WhenNotExists_ShouldReturn404() throws Exception {
         // given
