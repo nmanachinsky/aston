@@ -72,18 +72,16 @@ public class UserServiceImpl implements UserService {
         existing.setEmail(request.email());
         existing.setAge(request.age());
 
-        UserEntity updated = userRepository.save(existing);
-        logger.info("[UserService] Пользователь обновлён: id={}", updated.getId());
-        return toResponse(updated);
+        logger.info("[UserService] Пользователь обновлён: id={}", existing.getId());
+        return toResponse(existing);
     }
 
     @Override
     @Transactional
     public void deleteUser(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new UserNotFoundException(id);
-        }
-        userRepository.deleteById(id);
+        UserEntity entity = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+        userRepository.delete(entity);
         logger.info("[UserService] Пользователь удалён: id={}", id);
     }
 
